@@ -155,13 +155,21 @@ Component({
     tapLegend: {
       type: Boolean,
       value: true
+    },
+    cWidth: {
+      type: Number,
+      value: 375
+    },
+    cHeight: {
+      type: Number,
+      value: 250
     }
   },
   data: {
     cid: 'uchartsid',
     type2d: true,
-    cWidth: 375,
-    cHeight: 250,
+    // cWidth: 375,
+    // cHeight: 250,
     showchart: false,
     mixinDatacomErrorMessage:null,
     mixinDatacomLoading:true,
@@ -172,25 +180,26 @@ Component({
   },
   observers: {
     'chartData.**': function(val) {
-      if (typeof val === 'object') {
-        if (val.series && val.series.length > 0) {
-          this.beforeInit();
-        }else{
-          let mixinDatacomLoading = true;
-          this._clearChart();
-          let showchart = false;
-          let mixinDatacomErrorMessage = null;
-          this.setData({ mixinDatacomLoading, showchart, mixinDatacomErrorMessage });
-        }
-      } else {
-        let mixinDatacomLoading = false;
-        let showchart = false;
-        let mixinDatacomErrorMessage = '参数错误：chartData数据类型错误';
-        this.setData({ mixinDatacomLoading, showchart, mixinDatacomErrorMessage });
+      if (val && typeof val === 'object' && val.series && val.series.length > 0) {
+        this.beforeInit();
+        return;
       }
+      // typeof null === 'object'，null/undefined 按「暂无数据」处理，不能读 val.series
+      if (val == null || typeof val === 'object') {
+        let mixinDatacomLoading = true;
+        this._clearChart();
+        let showchart = false;
+        let mixinDatacomErrorMessage = null;
+        this.setData({ mixinDatacomLoading, showchart, mixinDatacomErrorMessage });
+        return;
+      }
+      let mixinDatacomLoading = false;
+      let showchart = false;
+      let mixinDatacomErrorMessage = '参数错误：chartData数据类型错误';
+      this.setData({ mixinDatacomLoading, showchart, mixinDatacomErrorMessage });
     },
     'localdata': function(val) {
-      if (val.length > 0) {
+      if (val && val.length > 0) {
         this.beforeInit();
       }else{
         let mixinDatacomLoading = true;
@@ -270,7 +279,9 @@ Component({
       }
       let type2d = false;
       let _pixel = 1;
-      if (this.data.canvas2d === false) {
+      if (this.data.canvas2d === false 
+        // || deviceInfo.platform === 'windows' || deviceInfo.platform === 'mac'
+        ) {
         type2d = false;
       }else{
         type2d = true;
@@ -484,7 +495,7 @@ Component({
             let cHeight = data.height;
             let mixinDatacomErrorMessage = null;
             this.setData({ mixinDatacomLoading, showchart, _lastDrawTime, cWidth, cHeight, mixinDatacomErrorMessage });
-            cfu.option[cid].background = this.data.background == 'rgba(0,0,0,0)' ? '#FFFFFF' : this.data.background;
+            // cfu.option[cid].background = this.data.background == 'rgba(0,0,0,0)' ? '#FFFFFF' : this.data.background;
             cfu.option[cid].canvas2d = this.data.type2d;
             cfu.option[cid].pixelRatio = this.data._pixel;
             cfu.option[cid].animation = this.data.animation;
